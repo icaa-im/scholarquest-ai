@@ -1,0 +1,658 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ScholarQuest AI</title>
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{
+  font-family:Inter,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+  background:#080b18;
+  color:#fff;
+  min-height:100vh;
+}
+button{font:inherit;cursor:pointer;border:0}
+.app{
+  max-width:1200px;
+  margin:auto;
+  min-height:100vh;
+  background:
+    radial-gradient(circle at 80% 10%,#29216b 0,transparent 30%),
+    radial-gradient(circle at 10% 90%,#102b5c 0,transparent 30%),
+    #080b18;
+}
+.header{
+  height:76px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  padding:0 28px;
+  border-bottom:1px solid #252946;
+  position:sticky;
+  top:0;
+  z-index:10;
+  backdrop-filter:blur(15px);
+  background:#080b18dd;
+}
+.logo{display:flex;align-items:center;gap:12px;font-weight:800;font-size:20px}
+.logo-icon{
+  width:42px;height:42px;border-radius:14px;
+  display:grid;place-items:center;
+  background:linear-gradient(135deg,#7657ff,#19c7ff);
+  box-shadow:0 0 30px #6755ff66;
+}
+.avatar{width:42px;height:42px;border-radius:50%;background:#272d55;display:grid;place-items:center}
+.content{padding:32px}
+.screen{display:none}
+.screen.active{display:block}
+.hero{
+  display:grid;
+  grid-template-columns:1.5fr 1fr;
+  gap:22px;
+  margin-bottom:25px;
+}
+.card{
+  background:#11152a;
+  border:1px solid #272c49;
+  border-radius:22px;
+  padding:24px;
+  box-shadow:0 15px 45px #0003;
+}
+.hero-card{
+  min-height:250px;
+  background:linear-gradient(135deg,#1d1a4e,#11152a);
+  position:relative;
+  overflow:hidden;
+}
+.hero-card:after{
+  content:"";
+  position:absolute;
+  width:220px;height:220px;
+  border-radius:50%;
+  right:-70px;top:-70px;
+  background:#7657ff22;
+  box-shadow:0 0 100px #7657ff55;
+}
+.badge{
+  display:inline-block;
+  background:#24214d;
+  color:#a99cff;
+  padding:7px 12px;
+  border-radius:30px;
+  font-size:12px;
+  font-weight:700;
+  margin-bottom:15px;
+}
+h1{font-size:36px;line-height:1.15;margin-bottom:12px}
+h2{font-size:22px;margin-bottom:8px}
+h3{font-size:17px;margin-bottom:7px}
+.muted{color:#9da4c4;line-height:1.6}
+.stats{
+  display:grid;
+  grid-template-columns:repeat(4,1fr);
+  gap:14px;
+  margin-bottom:25px;
+}
+.stat{
+  padding:18px;
+  background:#11152a;
+  border:1px solid #272c49;
+  border-radius:18px;
+}
+.stat-icon{font-size:25px;margin-bottom:8px}
+.stat-value{font-size:24px;font-weight:800}
+.stat-label{font-size:12px;color:#8d95b8;margin-top:3px}
+.progress{
+  height:8px;
+  background:#252a45;
+  border-radius:20px;
+  overflow:hidden;
+  margin-top:13px;
+}
+.progress span{
+  display:block;height:100%;
+  background:linear-gradient(90deg,#7657ff,#16c9ff);
+  border-radius:20px;
+}
+.grid{
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:16px;
+}
+.quest{
+  padding:20px;
+  border-radius:19px;
+  border:1px solid #292e4c;
+  background:#11152a;
+  transition:.2s;
+}
+.quest:hover{transform:translateY(-3px);border-color:#6358bb}
+.quest-icon{
+  font-size:30px;
+  width:55px;height:55px;
+  display:grid;place-items:center;
+  background:#202541;
+  border-radius:15px;
+  margin-bottom:15px;
+}
+.primary{
+  background:linear-gradient(135deg,#7657ff,#4d75ff);
+  color:white;
+  padding:12px 18px;
+  border-radius:12px;
+  font-weight:700;
+  margin-top:15px;
+}
+.secondary{
+  background:#202541;
+  color:#fff;
+  padding:12px 18px;
+  border-radius:12px;
+  font-weight:700;
+  margin-top:15px;
+}
+.primary:hover,.secondary:hover{filter:brightness(1.15)}
+.nav{
+  display:flex;
+  gap:8px;
+  flex-wrap:wrap;
+}
+.nav button{
+  background:transparent;
+  color:#9299ba;
+  padding:10px 13px;
+  border-radius:10px;
+  font-weight:600;
+}
+.nav button.active,.nav button:hover{
+  color:#fff;
+  background:#202541;
+}
+.page-title{margin-bottom:25px}
+.page-title h1{font-size:30px}
+.question{
+  max-width:800px;
+  margin:auto;
+}
+.option{
+  width:100%;
+  text-align:left;
+  background:#171c32;
+  border:1px solid #303652;
+  color:#fff;
+  padding:16px;
+  margin-top:11px;
+  border-radius:13px;
+  transition:.2s;
+}
+.option:hover{border-color:#7657ff;background:#211f42}
+.option.correct{background:#123c34;border-color:#29d59d}
+.option.wrong{background:#4a1e31;border-color:#ff587d}
+.result{
+  margin-top:18px;
+  padding:17px;
+  background:#171c32;
+  border-radius:14px;
+  color:#d7dcf2;
+  display:none;
+}
+.chat{
+  height:420px;
+  overflow-y:auto;
+  background:#0d1122;
+  border:1px solid #292e4b;
+  border-radius:18px;
+  padding:18px;
+}
+.msg{
+  max-width:78%;
+  padding:13px 15px;
+  border-radius:16px;
+  margin-bottom:12px;
+  line-height:1.5;
+}
+.ai{background:#1c2140}
+.user{background:#5c4bd0;margin-left:auto}
+.chat-input{
+  display:flex;
+  gap:10px;
+  margin-top:12px;
+}
+.chat-input input{
+  flex:1;
+  background:#151a30;
+  border:1px solid #303652;
+  color:#fff;
+  padding:14px;
+  border-radius:12px;
+  outline:none;
+}
+.boss{
+  text-align:center;
+  max-width:850px;
+  margin:auto;
+}
+.boss-orb{
+  width:150px;height:150px;
+  border-radius:50%;
+  margin:20px auto;
+  display:grid;place-items:center;
+  font-size:65px;
+  background:radial-gradient(circle,#7657ff,#17123a 65%);
+  box-shadow:0 0 60px #7657ff66;
+  animation:pulse 2s infinite;
+}
+@keyframes pulse{
+  50%{transform:scale(1.06);box-shadow:0 0 90px #7657ff99}
+}
+.rank-row{
+  display:flex;
+  align-items:center;
+  gap:15px;
+  padding:16px;
+  border-bottom:1px solid #252a45;
+}
+.rank{width:35px;font-weight:800;color:#a9b0d0}
+.rank-avatar{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;background:#292f52}
+.rank-info{flex:1}
+.rank-name{font-weight:700}
+.rank-school{font-size:12px;color:#858dab}
+.xp{font-weight:800;color:#9e91ff}
+.profile{
+  display:grid;
+  grid-template-columns:300px 1fr;
+  gap:20px;
+}
+.profile-main{text-align:center}
+.big-avatar{
+  width:100px;height:100px;border-radius:50%;
+  margin:10px auto 15px;
+  display:grid;place-items:center;
+  font-size:45px;
+  background:linear-gradient(135deg,#7657ff,#18c8ff);
+}
+.radar{
+  height:260px;
+  display:flex;
+  align-items:end;
+  justify-content:space-around;
+  gap:12px;
+  padding:20px 5px;
+}
+.bar-wrap{text-align:center;flex:1}
+.bar{
+  height:180px;
+  display:flex;
+  align-items:end;
+  background:#202541;
+  border-radius:10px;
+  overflow:hidden;
+}
+.bar span{
+  width:100%;
+  background:linear-gradient(#7657ff,#19c7ff);
+  border-radius:10px;
+}
+.bar-label{font-size:11px;color:#9da4c4;margin-top:8px}
+.toast{
+  position:fixed;
+  right:20px;
+  bottom:20px;
+  background:#191e35;
+  border:1px solid #41496c;
+  padding:15px 18px;
+  border-radius:14px;
+  display:none;
+  z-index:50;
+  box-shadow:0 15px 50px #0007;
+}
+@media(max-width:800px){
+  .header{padding:0 15px}
+  .content{padding:18px}
+  .hero,.profile{grid-template-columns:1fr}
+  .stats{grid-template-columns:repeat(2,1fr)}
+  .grid{grid-template-columns:1fr}
+  .nav{display:none}
+  h1{font-size:29px}
+}
+</style>
+</head>
+
+<body>
+<div class="app">
+
+<header class="header">
+  <div class="logo">
+    <div class="logo-icon">⚡</div>
+    ScholarQuest AI
+  </div>
+
+  <div class="nav">
+    <button class="nav-btn active" onclick="showScreen('home',this)">Home</button>
+    <button class="nav-btn" onclick="showScreen('practice',this)">Latihan</button>
+    <button class="nav-btn" onclick="showScreen('tutor',this)">AI Tutor</button>
+    <button class="nav-btn" onclick="showScreen('boss',this)">Boss Battle</button>
+    <button class="nav-btn" onclick="showScreen('leaderboard',this)">Leaderboard</button>
+    <button class="nav-btn" onclick="showScreen('profile',this)">Profil</button>
+  </div>
+
+  <div class="avatar">🧑‍🎓</div>
+</header>
+
+<main class="content">
+
+<!-- HOME -->
+<section id="home" class="screen active">
+  <div class="hero">
+    <div class="card hero-card">
+      <span class="badge">⚡ SCHOLAR QUEST</span>
+      <h1>Level up<br>masa depanmu.</h1>
+      <p class="muted">Belajar TKA seperti bermain game. Naik level, kalahkan boss, dan kejar PTN impianmu.</p>
+      <button class="primary" onclick="showScreen('practice')">Mulai Quest →</button>
+    </div>
+
+    <div class="card">
+      <h2>🔥 Daily Mission</h2>
+      <p class="muted">Selesaikan misi hari ini untuk menjaga streak.</p>
+      <div style="margin-top:22px">
+        <h3>Latihan 10 Soal</h3>
+        <div class="progress"><span style="width:70%"></span></div>
+        <p class="muted" style="margin-top:8px">7 / 10 selesai</p>
+      </div>
+      <button class="secondary" onclick="showScreen('practice')">Lanjutkan</button>
+    </div>
+  </div>
+
+  <div class="stats">
+    <div class="stat"><div class="stat-icon">⭐</div><div class="stat-value">2.450</div><div class="stat-label">XP</div></div>
+    <div class="stat"><div class="stat-icon">🔥</div><div class="stat-value">18</div><div class="stat-label">Hari Streak</div></div>
+    <div class="stat"><div class="stat-icon">❤️</div><div class="stat-value">95</div><div class="stat-label">HP</div></div>
+    <div class="stat"><div class="stat-icon">🏆</div><div class="stat-value">#127</div><div class="stat-label">Nasional</div></div>
+  </div>
+
+  <h2 style="margin-bottom:16px">Pilih Quest</h2>
+
+  <div class="grid">
+    <div class="quest">
+      <div class="quest-icon">📚</div>
+      <h3>Latihan TKA</h3>
+      <p class="muted">Matematika, Sains, Sosial & Literasi.</p>
+      <button class="primary" onclick="showScreen('practice')">Mulai</button>
+    </div>
+
+    <div class="quest">
+      <div class="quest-icon">🤖</div>
+      <h3>Nova AI Tutor</h3>
+      <p class="muted">Tanya konsep sulit dan dapatkan hint.</p>
+      <button class="primary" onclick="showScreen('tutor')">Temui Nova</button>
+    </div>
+
+    <div class="quest">
+      <div class="quest-icon">⚔️</div>
+      <h3>Boss Battle</h3>
+      <p class="muted">Uji kemampuanmu melawan boss akademik.</p>
+      <button class="primary" onclick="showScreen('boss')">Battle</button>
+    </div>
+  </div>
+</section>
+
+<!-- PRACTICE -->
+<section id="practice" class="screen">
+  <div class="page-title">
+    <h1>📚 TKA Training Ground</h1>
+    <p class="muted">Uji kemampuanmu. Setiap jawaban benar memberikan XP.</p>
+  </div>
+
+  <div class="card question">
+    <span class="badge">MATEMATIKA • PENALARAN</span>
+    <h2 id="questionText">Jika f(x) = x² + 3x, maka nilai f(2) adalah...</h2>
+
+    <button class="option" onclick="answer(this,false)">A. 6</button>
+    <button class="option" onclick="answer(this,true)">B. 10</button>
+    <button class="option" onclick="answer(this,false)">C. 12</button>
+    <button class="option" onclick="answer(this,false)">D. 14</button>
+
+    <div id="result" class="result"></div>
+    <button class="secondary" onclick="resetQuestion()">Soal Berikutnya</button>
+  </div>
+</section>
+
+<!-- AI TUTOR -->
+<section id="tutor" class="screen">
+  <div class="page-title">
+    <h1>🤖 Nova AI Tutor</h1>
+    <p class="muted">Tutor AI yang membimbing dengan metode Socratic.</p>
+  </div>
+
+  <div class="card">
+    <div class="chat" id="chat">
+      <div class="msg ai">
+        👋 Halo! Aku <b>Nova</b>, mentor belajarmu.<br><br>
+        Jangan takut salah. Kita belajar pelan-pelan sampai kamu paham.
+        <br><br>
+        Mau belajar apa hari ini?
+      </div>
+      <div class="msg ai">
+        💡 Coba ketik misalnya: <b>"Aku bingung integral"</b>
+      </div>
+    </div>
+
+    <div class="chat-input">
+      <input id="chatInput" placeholder="Tanya Nova tentang materi TKA..." onkeydown="if(event.key==='Enter')sendChat()">
+      <button class="primary" onclick="sendChat()">Kirim</button>
+    </div>
+  </div>
+</section>
+
+<!-- BOSS -->
+<section id="boss" class="screen">
+  <div class="page-title">
+    <h1>⚔️ Boss Battle</h1>
+    <p class="muted">Kalahkan boss dengan kemampuan akademikmu.</p>
+  </div>
+
+  <div class="card boss">
+    <span class="badge">BOSS • CALCULUS DRAGON</span>
+    <div class="boss-orb">🐉</div>
+    <h2>Calculus Dragon</h2>
+    <p class="muted">HP Boss</p>
+
+    <div class="progress" style="height:15px;margin:15px 0">
+      <span id="bossHP" style="width:100%"></span>
+    </div>
+
+    <h3 id="bossText">1000 / 1000 HP</h3>
+
+    <p class="muted" style="margin-top:20px">
+      "Buktikan bahwa kamu layak menjadi Scholar!"
+    </p>
+
+    <button class="primary" onclick="attackBoss()">⚡ Jawab Soal & Serang</button>
+  </div>
+</section>
+
+<!-- LEADERBOARD -->
+<section id="leaderboard" class="screen">
+  <div class="page-title">
+    <h1>🏆 Leaderboard Nasional</h1>
+    <p class="muted">Bersaing secara sehat dan lihat perkembanganmu.</p>
+  </div>
+
+  <div class="card">
+    <div class="rank-row">
+      <div class="rank">1</div>
+      <div class="rank-avatar">🧑</div>
+      <div class="rank-info"><div class="rank-name">Adit Pratama</div><div class="rank-school">SMA Nusantara</div></div>
+      <div class="xp">8.920 XP</div>
+    </div>
+    <div class="rank-row">
+      <div class="rank">2</div>
+      <div class="rank-avatar">👩</div>
+      <div class="rank-info"><div class="rank-name">Nabila</div><div class="rank-school">SMA Cendekia</div></div>
+      <div class="xp">8.710 XP</div>
+    </div>
+    <div class="rank-row">
+      <div class="rank">3</div>
+      <div class="rank-avatar">🧑‍💻</div>
+      <div class="rank-info"><div class="rank-name">Raka</div><div class="rank-school">SMA Garuda</div></div>
+      <div class="xp">8.450 XP</div>
+    </div>
+    <div class="rank-row" style="background:#211d42;border-radius:13px">
+      <div class="rank">127</div>
+      <div class="rank-avatar">🧑‍🎓</div>
+      <div class="rank-info"><div class="rank-name">Kamu</div><div class="rank-school">ScholarQuest Player</div></div>
+      <div class="xp">2.450 XP</div>
+    </div>
+  </div>
+</section>
+
+<!-- PROFILE -->
+<section id="profile" class="screen">
+  <div class="page-title">
+    <h1>📊 Character Profile</h1>
+    <p class="muted">Lihat statistik kemampuan akademikmu.</p>
+  </div>
+
+  <div class="profile">
+    <div class="card profile-main">
+      <div class="big-avatar">🧑‍🎓</div>
+      <h2>Scholar Rookie</h2>
+      <p class="muted">Level 12</p>
+      <div class="progress"><span style="width:72%"></span></div>
+      <p class="muted" style="margin-top:8px">2.450 / 3.400 XP</p>
+      <span class="badge" style="margin-top:18px">🔥 STREAK 18 HARI</span>
+    </div>
+
+    <div class="card">
+      <h2>⚡ Player Stats</h2>
+      <p class="muted">Kekuatanmu berdasarkan hasil latihan.</p>
+
+      <div class="radar">
+        <div class="bar-wrap"><div class="bar"><span style="height:88%"></span></div><div class="bar-label">Math<br>88%</div></div>
+        <div class="bar-wrap"><div class="bar"><span style="height:62%"></span></div><div class="bar-label">Science<br>62%</div></div>
+        <div class="bar-wrap"><div class="bar"><span style="height:76%"></span></div><div class="bar-label">Social<br>76%</div></div>
+        <div class="bar-wrap"><div class="bar"><span style="height:91%"></span></div><div class="bar-label">Literacy<br>91%</div></div>
+        <div class="bar-wrap"><div class="bar"><span style="height:70%"></span></div><div class="bar-label">Logic<br>70%</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+</main>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+let xp=2450;
+let boss=1000;
+
+function showScreen(id,btn){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+
+  document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
+  if(btn) btn.classList.add('active');
+
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+function toast(text){
+  const t=document.getElementById('toast');
+  t.textContent=text;
+  t.style.display='block';
+  setTimeout(()=>t.style.display='none',2500);
+}
+
+function answer(el,correct){
+  document.querySelectorAll('.option').forEach(x=>x.disabled=true);
+  const result=document.getElementById('result');
+
+  if(correct){
+    el.classList.add('correct');
+    result.innerHTML='🎉 <b>Benar!</b> f(2) = 2² + 3(2) = 4 + 6 = <b>10</b>.<br><br>+50 XP berhasil ditambahkan!';
+    xp+=50;
+    result.style.display='block';
+    toast('⭐ +50 XP! Mantap!');
+  }else{
+    el.classList.add('wrong');
+    result.innerHTML='💡 Belum tepat. Coba hitung f(2) = (2)² + 3(2).<br><br>Jawaban yang benar adalah <b>10</b>. Tidak apa-apa, kesalahan adalah bagian dari proses belajar.';
+    result.style.display='block';
+    toast('💡 Tidak apa-apa. Coba lagi!');
+  }
+}
+
+function resetQuestion(){
+  document.querySelectorAll('.option').forEach(x=>{
+    x.disabled=false;
+    x.classList.remove('correct','wrong');
+  });
+  document.getElementById('result').style.display='none';
+  toast('📚 Soal baru dimuat!');
+}
+
+function sendChat(){
+  const input=document.getElementById('chatInput');
+  const text=input.value.trim();
+  if(!text)return;
+
+  const chat=document.getElementById('chat');
+
+  chat.innerHTML+=`<div class="msg user">${escapeHTML(text)}</div>`;
+
+  let response='Hmm, menarik! 🤔 Coba kita pecah masalahnya menjadi bagian yang lebih kecil. Apa konsep dasar yang sudah kamu pahami tentang materi tersebut?';
+
+  const lower=text.toLowerCase();
+
+  if(lower.includes('integral')){
+    response='🧠 Integral itu bisa kita bayangkan seperti menghitung total area yang dikumpulkan sedikit demi sedikit. Sebelum masuk rumus, coba jawab: menurutmu integral adalah kebalikan dari operasi matematika apa?';
+  }else if(lower.includes('turunan')){
+    response='⚡ Turunan bisa dibayangkan sebagai “seberapa cepat sesuatu berubah”. Misalnya kecepatan adalah perubahan posisi terhadap waktu. Menurutmu, kalau posisi berubah 10 meter dalam 2 detik, apa yang bisa kita cari?';
+  }else if(lower.includes('ekonomi')){
+    response='💰 Kita bisa mulai dari kehidupan sehari-hari. Kalau harga sebuah barang naik dan orang jadi membeli lebih sedikit, konsep ekonomi apa yang sedang kita lihat?';
+  }else if(lower.includes('fisika')){
+    response='🔬 Yuk jangan hafalan dulu. Dalam fisika, coba ceritakan apa yang diketahui dari soal dan apa yang ditanyakan. Dari sana kita pilih hukum yang tepat.';
+  }else if(lower.includes('kimia')){
+    response='⚗️ Untuk kimia, kita pecah menjadi: diketahui → ditanya → konsep → hitung. Kalau kamu kirim soalnya, aku bisa kasih hint langkah pertama tanpa langsung membocorkan jawabannya.';
+  }
+
+  setTimeout(()=>{
+    chat.innerHTML+=`<div class="msg ai">${response}</div>`;
+    chat.scrollTop=chat.scrollHeight;
+  },400);
+
+  input.value='';
+  chat.scrollTop=chat.scrollHeight;
+}
+
+function escapeHTML(text){
+  return text.replace(/[&<>"']/g,m=>({
+    '&':'&amp;',
+    '<':'&lt;',
+    '>':'&gt;',
+    '"':'&quot;',
+    "'":'&#039;'
+  }[m]));
+}
+
+function attackBoss(){
+  boss-=100;
+
+  if(boss<0) boss=0;
+
+  document.getElementById('bossHP').style.width=(boss/1000*100)+'%';
+  document.getElementById('bossText').textContent=boss+' / 1000 HP';
+
+  if(boss===0){
+    toast('🏆 BOSS DEFEATED! +300 XP');
+    document.getElementById('bossText').textContent='🏆 BOSS DEFEATED!';
+  }else{
+    toast('⚡ Critical Hit! -100 HP Boss');
+  }
+}
+</script>
+
+</body>
+</html>
