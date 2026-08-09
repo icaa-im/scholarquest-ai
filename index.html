@@ -594,37 +594,247 @@ function resetQuestion(){
 }
 
 function sendChat(){
-  const input=document.getElementById('chatInput');
-  const text=input.value.trim();
-  if(!text)return;
+  const input = document.getElementById('chatInput');
+  const text = input.value.trim();
 
-  const chat=document.getElementById('chat');
+  if(!text) return;
 
-  chat.innerHTML+=`<div class="msg user">${escapeHTML(text)}</div>`;
+  const chat = document.getElementById('chat');
 
-  let response='Hmm, menarik! 🤔 Coba kita pecah masalahnya menjadi bagian yang lebih kecil. Apa konsep dasar yang sudah kamu pahami tentang materi tersebut?';
+  // Tampilkan pesan siswa
+  chat.innerHTML += `
+    <div class="msg user">
+      ${escapeHTML(text)}
+    </div>
+  `;
 
-  const lower=text.toLowerCase();
+  const lower = text.toLowerCase();
 
-  if(lower.includes('integral')){
-    response='🧠 Integral itu bisa kita bayangkan seperti menghitung total area yang dikumpulkan sedikit demi sedikit. Sebelum masuk rumus, coba jawab: menurutmu integral adalah kebalikan dari operasi matematika apa?';
-  }else if(lower.includes('turunan')){
-    response='⚡ Turunan bisa dibayangkan sebagai “seberapa cepat sesuatu berubah”. Misalnya kecepatan adalah perubahan posisi terhadap waktu. Menurutmu, kalau posisi berubah 10 meter dalam 2 detik, apa yang bisa kita cari?';
-  }else if(lower.includes('ekonomi')){
-    response='💰 Kita bisa mulai dari kehidupan sehari-hari. Kalau harga sebuah barang naik dan orang jadi membeli lebih sedikit, konsep ekonomi apa yang sedang kita lihat?';
-  }else if(lower.includes('fisika')){
-    response='🔬 Yuk jangan hafalan dulu. Dalam fisika, coba ceritakan apa yang diketahui dari soal dan apa yang ditanyakan. Dari sana kita pilih hukum yang tepat.';
-  }else if(lower.includes('kimia')){
-    response='⚗️ Untuk kimia, kita pecah menjadi: diketahui → ditanya → konsep → hitung. Kalau kamu kirim soalnya, aku bisa kasih hint langkah pertama tanpa langsung membocorkan jawabannya.';
+  let response = `
+    🤔 Oke, kita pecah pertanyaannya dulu.
+    <br><br>
+    Jangan langsung cari jawaban. Coba tentukan:
+    <br>
+    <b>1.</b> Apa yang diketahui?
+    <br>
+    <b>2.</b> Apa yang ditanyakan?
+    <br>
+    <b>3.</b> Konsep apa yang berhubungan?
+  `;
+
+  // MATEMATIKA
+  if(
+    lower.includes('matematika') ||
+    lower.includes('aljabar') ||
+    lower.includes('persamaan')
+  ){
+    response = `
+      🧮 <b>Nova:</b> Yuk kita mulai dari konsepnya.
+      <br><br>
+      Kalau kamu menemukan soal matematika, jangan langsung memasukkan angka ke rumus.
+      <br><br>
+      <b>Hint 1:</b> Apa informasi yang diberikan soal?
+      <br>
+      <b>Hint 2:</b> Apa yang sebenarnya diminta?
+      <br>
+      <b>Hint 3:</b> Rumus atau konsep apa yang menghubungkan keduanya?
+      <br><br>
+      💡 Kirim soalnya kalau kamu mau kita pecahkan bersama.
+    `;
   }
 
-  setTimeout(()=>{
-    chat.innerHTML+=`<div class="msg ai">${response}</div>`;
-    chat.scrollTop=chat.scrollHeight;
-  },400);
+  // INTEGRAL
+  else if(lower.includes('integral')){
+    response = `
+      🧠 <b>Nova:</b> Bayangkan kamu sedang menghitung luas sebuah taman
+      yang bentuknya tidak beraturan.
+      <br><br>
+      Integral membantu kita menjumlahkan bagian-bagian kecil
+      sampai mendapatkan keseluruhannya.
+      <br><br>
+      🎯 <b>Hint Socratic:</b>
+      Integral sering dianggap sebagai kebalikan dari operasi apa?
+      <br><br>
+      Coba jawab dulu sebelum aku kasih langkah berikutnya 😉
+    `;
+  }
 
-  input.value='';
-  chat.scrollTop=chat.scrollHeight;
+  // TURUNAN
+  else if(lower.includes('turunan')){
+    response = `
+      ⚡ <b>Nova:</b> Turunan bisa kita anggap sebagai
+      <b>seberapa cepat sesuatu berubah</b>.
+      <br><br>
+      Contohnya:
+      <br>
+      Posisi → berubah terhadap waktu → menghasilkan kecepatan.
+      <br><br>
+      🎯 Sekarang coba pikir:
+      kalau posisi adalah f(x), menurutmu apa yang menunjukkan
+      perubahan posisi tersebut?
+    `;
+  }
+
+  // FISIKA
+  else if(lower.includes('fisika') || lower.includes('newton')){
+    response = `
+      🔬 <b>Nova:</b> Untuk soal fisika, kita pakai strategi
+      <b>DKT</b>:
+      <br><br>
+      <b>D</b> = Diketahui
+      <br>
+      <b>K</b> = Konsep
+      <br>
+      <b>T</b> = Tanya
+      <br><br>
+      Misalnya soal membahas gaya.
+      Jangan langsung mencari angka.
+      <br><br>
+      🎯 Coba tentukan dulu:
+      gaya apa saja yang bekerja pada benda?
+    `;
+  }
+
+  // KIMIA
+  else if(lower.includes('kimia') || lower.includes('reaksi')){
+    response = `
+      ⚗️ <b>Nova:</b> Kita jangan hafalkan semuanya sekaligus.
+      <br><br>
+      Untuk soal kimia:
+      <br>
+      <b>1.</b> Identifikasi zat.
+      <br>
+      <b>2.</b> Tentukan jenis reaksinya.
+      <br>
+      <b>3.</b> Tulis persamaan reaksinya.
+      <br>
+      <b>4.</b> Baru kita hitung.
+      <br><br>
+      💡 Kalau kamu kirim soal kimianya,
+      aku akan memberikan <b>hint bertahap</b>.
+    `;
+  }
+
+  // EKONOMI
+  else if(
+    lower.includes('ekonomi') ||
+    lower.includes('permintaan') ||
+    lower.includes('penawaran')
+  ){
+    response = `
+      💰 <b>Nova:</b> Kita gunakan contoh kehidupan sehari-hari.
+      <br><br>
+      Misalnya harga sebuah barang naik.
+      Menurutmu, apakah jumlah orang yang ingin membeli barang tersebut
+      cenderung naik atau turun?
+      <br><br>
+      🎯 Jawab dulu dengan logikamu.
+      Setelah itu kita hubungkan dengan konsep
+      <b>permintaan dan penawaran</b>.
+    `;
+  }
+
+  // BIOLOGI
+  else if(
+    lower.includes('biologi') ||
+    lower.includes('sel') ||
+    lower.includes('genetik')
+  ){
+    response = `
+      🧬 <b>Nova:</b> Untuk biologi, coba kita mulai dari hubungan
+      <b>struktur → fungsi</b>.
+      <br><br>
+      Misalnya kita membahas sel.
+      Jangan hanya menghafal nama organelnya.
+      <br><br>
+      🎯 Pertanyaannya:
+      <b>mengapa organel tersebut memiliki bentuk dan struktur seperti itu?</b>
+      <br><br>
+      Dari situ kita bisa memahami fungsinya.
+    `;
+  }
+
+  // SEJARAH
+  else if(
+    lower.includes('sejarah') ||
+    lower.includes('peristiwa')
+  ){
+    response = `
+      📜 <b>Nova:</b> Dalam sejarah, coba jangan menghafal tanggal
+      sebagai angka saja.
+      <br><br>
+      Gunakan pola:
+      <b>sebab → peristiwa → akibat</b>.
+      <br><br>
+      🎯 Kalau kamu menyebutkan nama peristiwanya,
+      kita bisa cari hubungan sebab-akibatnya bersama.
+    `;
+  }
+
+  // BAHASA
+  else if(
+    lower.includes('bahasa') ||
+    lower.includes('literasi') ||
+    lower.includes('bacaan')
+  ){
+    response = `
+      📖 <b>Nova:</b> Untuk soal literasi, jangan langsung memilih
+      jawaban yang terdengar paling benar.
+      <br><br>
+      Cari dulu:
+      <br>
+      <b>1.</b> Gagasan utama.
+      <br>
+      <b>2.</b> Bukti dari teks.
+      <br>
+      <b>3.</b> Kesimpulan.
+      <br><br>
+      🎯 Jawaban terbaik harus bisa didukung oleh informasi dalam teks.
+    `;
+  }
+
+  // SAPAAN
+  else if(
+    lower.includes('halo') ||
+    lower.includes('hai') ||
+    lower.includes('hi')
+  ){
+    response = `
+      👋 <b>Nova:</b> Halo, Scholar!
+      <br><br>
+      Aku siap menemanimu belajar TKA.
+      <br><br>
+      Kamu bisa bertanya tentang:
+      <br>
+      🧮 Matematika
+      <br>
+      🔬 Fisika
+      <br>
+      ⚗️ Kimia
+      <br>
+      🧬 Biologi
+      <br>
+      💰 Ekonomi
+      <br>
+      📜 Sejarah
+      <br>
+      📖 Literasi
+    `;
+  }
+
+  setTimeout(() => {
+    chat.innerHTML += `
+      <div class="msg ai">
+        ${response}
+      </div>
+    `;
+
+    chat.scrollTop = chat.scrollHeight;
+  }, 500);
+
+  input.value = '';
+  chat.scrollTop = chat.scrollHeight;
+}
 }
 
 function escapeHTML(text){
